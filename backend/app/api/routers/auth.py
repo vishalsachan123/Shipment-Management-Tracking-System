@@ -1,19 +1,16 @@
-from fastapi import APIRouter, status
-
-from app.schemas.auth import (
-    SellerRegister,
-    SellerLogin,
-    SellerRead,
-    TokenResponse
-)
-
-from app.dependencies.seller import SellerServiceDep
-from app.dependencies.auth import ActiveSellerDep
+from fastapi import APIRouter, status, Depends
 
 
 from fastapi.security import OAuth2PasswordRequestForm
-from fastapi import Depends
-from typing import Annotated
+
+from app.dependencies.auth import AuthServiceDep, CurrentUserDep
+from app.schemas.auth import (
+    RegisterSeller,
+    LoginRequest,
+    TokenResponse,
+    UserRead
+)
+
 
 router = APIRouter(
     prefix="/auth",
@@ -22,67 +19,38 @@ router = APIRouter(
 
 
 @router.post(
-    "/register",
-    response_model=SellerRead,
+    "/register/seller",
     status_code=status.HTTP_201_CREATED
 )
-async def register(
-    data: SellerRegister,
-    service: SellerServiceDep
+async def register_seller(
+    data: RegisterSeller,
+    service: AuthServiceDep
 ):
-
-    seller = await service.register(data)
-
-    return seller
+    return await service.register_seller(data)
 
 
-@router.post(
-    "/token",
-    response_model=TokenResponse
-)
-async def login_for_swagger(
-    data: Annotated[
-        OAuth2PasswordRequestForm,
-        Depends()
-    ],
-    service: SellerServiceDep
-):
-    token = await service.login(
-        data.username,
-        data.password
-    )
-
-    return {
-        "access_token": token,
-        "token_type": "bearer"
-    }
-
-
-@router.post(
-    "/login",
-    response_model=TokenResponse
-)
+@router.post("/login", response_model=TokenResponse)
 async def login(
-    data: SellerLogin,
-    service: SellerServiceDep
+    data: LoginRequest,
+    service: AuthServiceDep
 ):
-    token = await service.login(
-        data.email,
-        data.password
+    return await service.login(data)
+
+
+@router.post("/token", response_model=TokenResponse)
+async def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    service: AuthServiceDep = None
+):
+    data = LoginRequest(
+        email=form_data.username,
+        password=form_data.password
     )
 
-    return {
-        "access_token": token,
-        "token_type": "bearer"
-    }
+    return await service.login(data)
 
 
-@router.get(
-    "/me",
-    response_model=SellerRead
-)
-async def get_profile(
-    seller: ActiveSellerDep
-):
 
-    return seller
+@router.get("/me", response_model=UserRead)
+async def get_me(user: CurrentUserDep):
+    return user

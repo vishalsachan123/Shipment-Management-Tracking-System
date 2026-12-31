@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta, timezone
 
-from passlib.context import CryptContext
 from jose import jwt, JWTError
+from passlib.context import CryptContext
 
-from app.core.config import security_settings
+from app.core.config import security_settings as settings
 
 
 pwd_context = CryptContext(
@@ -26,40 +26,42 @@ def verify_password(
     )
 
 
-def create_access_token(seller_id: int) -> str:
-
+def create_access_token(user_id: int, role: str):
     expire = datetime.now(timezone.utc) + timedelta(
-        minutes=security_settings.ACCESS_TOKEN_EXPIRE_MINUTES
-        
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     payload = {
-        "sub": str(seller_id),
+        "sub": str(user_id),
+        "role": role,
         "exp": expire
     }
 
     return jwt.encode(
         payload,
-        security_settings.JWT_SECRET,
-        algorithm=security_settings.JWT_ALGORITHM
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM
     )
 
 
 def decode_access_token(token: str):
-
     try:
         payload = jwt.decode(
             token,
-            security_settings.JWT_SECRET,
-            algorithms=[security_settings.JWT_ALGORITHM]
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM]
         )
 
-        seller_id = payload.get("sub")
+        user_id = payload.get("sub")
+        role = payload.get("role")
 
-        if seller_id is None:
+        if user_id is None or role is None:
             return None
 
-        return int(seller_id)
+        return {
+            "user_id": int(user_id),
+            "role": role
+        }
 
     except (JWTError, ValueError, TypeError):
         return None

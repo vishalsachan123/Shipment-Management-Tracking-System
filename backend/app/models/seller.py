@@ -1,26 +1,31 @@
-from datetime import datetime, timezone
-from typing import Optional
+# models/seller.py
 
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Relationship
 
 
 class Seller(SQLModel, table=True):
     __tablename__ = "sellers"
 
-    id: Optional[int] = Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
 
-    name: str = Field(index=True, max_length=100)
+    business_name: str = Field(max_length=150)
 
-    email: str = Field(
+    user_id: int = Field(
+        foreign_key="users.id",
         unique=True,
-        index=True,
-        max_length=255
+        index=True
     )
 
-    password_hash: str
+    user: "User" = Relationship(back_populates="seller")
 
-    is_active: bool = Field(default=True)
+    customers: list["Customer"] = Relationship(
+        back_populates="seller"
+    )
 
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+    delivery_partners: list["DeliveryPartner"] = Relationship(
+        back_populates="seller"
+    )
+
+    shipments: list["Shipment"] = Relationship(
+        back_populates="seller"
     )
