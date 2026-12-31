@@ -27,6 +27,8 @@ react/pnpm-debug.log*
 python/venv/
 python/.venv/
 python/env/
+.venv
+.venv_u
 
 # Python cache
 python/__pycache__/
