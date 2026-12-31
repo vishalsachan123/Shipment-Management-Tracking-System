@@ -74,3 +74,20 @@ desktop.ini
 .env
 .env.*
 !.env.example
+
+
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
