@@ -1,30 +1,25 @@
+from sqlmodel import select
 
-# from sqlalchemy.ext.asyncio import AsyncSession
-# from sqlmodel import select
-
-# from app.models.models import Seller
+from app.models.seller import Seller
 
 
-# class SellerRepository:
+class SellerRepository:
 
-#     def __init__(self, session: AsyncSession):
-#         self.session = session
+    def __init__(self, session):
+        self.session = session
 
-#     # Get all shipments
-#     async def get_all(self) -> list[Seller]:
-#         statement = select(Seller)
-#         results = await self.session.execute(statement)
-#         return list(results.scalars().all())
+    async def get_by_user_id(self, user_id: int):
+        statement = select(Seller).where(
+            Seller.user_id == user_id
+        )
 
-#     # Get shipment by ID
-#     async def get_by_id(self, seller_id: int) -> Seller | None:
-#         return await self.session.get(Seller, seller_id)
+        result = await self.session.execute(statement)
+        return result.scalar_one_or_none()
 
-#     # Create shipment
-#     async def create(self, seller: Seller) -> Seller:
-#         self.session.add(seller)
-#         return seller
+    async def get_by_id(self, seller_id: int):
+        return await self.session.get(Seller, seller_id)
 
-#     # Delete shipment
-#     async def delete(self, seller: Seller) -> None:
-#         await self.session.delete(seller)
+    async def create(self, seller: Seller):
+        self.session.add(seller)
+        await self.session.flush()
+        return seller

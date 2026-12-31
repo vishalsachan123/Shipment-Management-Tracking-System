@@ -28,8 +28,8 @@ class DBSettings(BaseSettings):
 
 class SecuritySettings(BaseSettings):
     
-    JWT_SECRET:str
-    JWT_ALGORITHM:str
+    SECRET_KEY:str
+    ALGORITHM:str
     ACCESS_TOKEN_EXPIRE_MINUTES:int
     model_config = _model_config
 
